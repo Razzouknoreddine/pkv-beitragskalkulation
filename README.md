@@ -1,6 +1,6 @@
 # pkv-beitragskalkulation
 
-[![CI](https://github.com/DEIN-GITHUB-NAME/pkv-beitragskalkulation/actions/workflows/ci.yml/badge.svg)](https://github.com/Razzouknoreddine/pkv-beitragskalkulation/actions/workflows/ci.yml)
+[![CI](https://github.com/Razzouknoreddine/pkv-beitragskalkulation/actions/workflows/ci.yml/badge.svg)](https://github.com/Razzouknoreddine/pkv-beitragskalkulation/actions/workflows/ci.yml)
 ![Python](https://img.shields.io/badge/python-3.10%20%7C%203.11%20%7C%203.12%20%7C%203.13-blue)
 ![Lizenz](https://img.shields.io/badge/lizenz-MIT-green)
 ![Code-Stil](https://img.shields.io/badge/code%20style-ruff-261230)
