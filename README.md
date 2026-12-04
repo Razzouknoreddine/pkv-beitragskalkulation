@@ -57,7 +57,7 @@ im Aktuariat eines Krankenversicherers verwendet wird.
 ## Schnellstart
 
 ```bash
-git clone https://github.com/DEIN-GITHUB-NAME/pkv-beitragskalkulation.git
+git clone https://github.com/Razzouknoreddine/pkv-beitragskalkulation.git
 cd pkv-beitragskalkulation
 python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
 pip install -e ".[dev]"
