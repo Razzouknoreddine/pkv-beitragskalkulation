@@ -1,0 +1,9 @@
+# Kostenloses Hosting der API auf Render.com (Blueprint).
+services:
+  - type: web
+    name: pkv-beitragskalkulation-api
+    runtime: python
+    plan: free
+    buildCommand: pip install ".[api]"
+    startCommand: uvicorn pkv_kalkulation.api:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /

@@ -26,6 +26,7 @@ Kommandozeile, Grafiken und Notebook.
 - [Schnellstart](#schnellstart)
 - [Verwendung als Bibliothek](#verwendung-als-bibliothek)
 - [Kommandozeile](#kommandozeile)
+- [Web-API für KI-Agenten](#web-api-für-ki-agenten)
 - [Methodik in Kürze](#methodik-in-kürze)
 - [Validierung](#validierung)
 - [Ergebnisse](#ergebnisse)
@@ -53,6 +54,7 @@ im Aktuariat eines Krankenversicherers verwendet wird.
 | `daten` | CSV-Import (`,`/`;`, Dezimalpunkt oder -komma), synthetische Demo-Tafeln, Referenzbeispiel |
 | `grafiken` | Standardgrafiken (Beitrag vs. Kopfschaden, AR-Verlauf, Zinssensitivität) |
 | `cli` | Kommandozeile `pkv-kalkulation` |
+| `api` | Web-API (FastAPI) als Werkzeuge für KI-Agenten |
 
 ## Schnellstart
 
@@ -119,6 +121,26 @@ AF = 1.2000 (Schwelle ±10%) -> Anpassung erforderlich
 $ pkv-kalkulation tabelle --von 20 --bis 60 --schritt 10 --csv praemien.csv
 $ pkv-kalkulation grafiken --ausgabe reports/figures
 ```
+
+## Web-API für KI-Agenten
+
+Die Funktionen sind auch als Web-API verfügbar. So kann ein KI-Agent (z. B. in n8n mit Gemini
+oder Claude) die getestete Kalkulationslogik als Werkzeug aufrufen, statt selbst zu rechnen.
+
+```bash
+pip install -e ".[api]"
+uvicorn pkv_kalkulation.api:app --reload   # Doku zum Ausprobieren: http://127.0.0.1:8000/docs
+```
+
+| Werkzeug | Beispiel |
+|---|---|
+| Prämie | `GET /praemie?eintrittsalter=30` |
+| Alterungsrückstellung | `GET /alterungsrueckstellung?eintrittsalter=30` |
+| Beitragsanpassung inkl. neuer Prämie im Bestand | `GET /beitragsanpassung?beobachtet=2450,2520,2610&rechnungsmaessig=2400&eintrittsalter=30&erreichtes_alter=50` |
+| Prämientabelle | `GET /tabelle?von=20&bis=60&schritt=10` |
+
+Kostenlos online stellen: Die Datei `render.yaml` ist ein Blueprint für [Render.com](https://render.com)
+(New → Blueprint → dieses Repository wählen).
 
 ## Methodik in Kürze
 

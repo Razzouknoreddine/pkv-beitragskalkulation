@@ -3,6 +3,13 @@
 Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionierung nach
 [Semantic Versioning](https://semver.org/lang/de/).
 
+## [Unreleased]
+
+### Hinzugefügt
+- Web-API (`pkv_kalkulation.api`, FastAPI) mit den Werkzeugen Prämie, Alterungsrückstellung,
+  Beitragsanpassung und Prämientabelle für KI-Agenten (z. B. n8n).
+- `render.yaml` für kostenloses Hosting auf Render.com.
+
 ## [0.1.0] – 2026-12-04
 
 ### Hinzugefügt
