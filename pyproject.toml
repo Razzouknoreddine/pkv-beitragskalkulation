@@ -42,6 +42,10 @@ pkv-kalkulation = "pkv_kalkulation.cli:main"
 [project.urls]
 Repository = "https://github.com/DEIN-GITHUB-NAME/pkv-beitragskalkulation"
 
+# Falls ein Hoster Poetry statt pip verwendet (z. B. Render-Standard):
+[tool.poetry]
+packages = [{ include = "pkv_kalkulation", from = "src" }]
+
 [tool.setuptools.packages.find]
 where = ["src"]
 

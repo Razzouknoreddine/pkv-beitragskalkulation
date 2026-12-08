@@ -1,0 +1,2 @@
+# Für Hosting (z. B. Render.com): installiert das Paket mit der Web-API.
+.[api]
