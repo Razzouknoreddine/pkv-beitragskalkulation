@@ -26,7 +26,7 @@ Kommandozeile, Grafiken und Notebook.
 - [Schnellstart](#schnellstart)
 - [Verwendung als Bibliothek](#verwendung-als-bibliothek)
 - [Kommandozeile](#kommandozeile)
-- [Web-API für KI-Agenten](#web-api-für-ki-agenten)
+- [KI-Agent: PKV-Aktuar-Assistent](#ki-agent-pkv-aktuar-assistent)
 - [Methodik in Kürze](#methodik-in-kürze)
 - [Validierung](#validierung)
 - [Ergebnisse](#ergebnisse)
@@ -122,25 +122,64 @@ $ pkv-kalkulation tabelle --von 20 --bis 60 --schritt 10 --csv praemien.csv
 $ pkv-kalkulation grafiken --ausgabe reports/figures
 ```
 
-## Web-API für KI-Agenten
+## KI-Agent: PKV-Aktuar-Assistent
 
-Die Funktionen sind auch als Web-API verfügbar. So kann ein KI-Agent (z. B. in n8n mit Gemini
-oder Claude) die getestete Kalkulationslogik als Werkzeug aufrufen, statt selbst zu rechnen.
+Das Paket ist nicht nur Bibliothek und Kommandozeile, sondern auch das **Rechenwerkzeug eines
+KI-Agenten**. Ein Sprachmodell (Google Gemini) versteht die Frage in normaler Sprache, rechnet
+aber **nicht selbst**: Es ruft die getestete Kalkulationslogik dieses Repos über eine Web-API auf.
+So bleiben die Zahlen versicherungsmathematisch korrekt und nachvollziehbar.
+
+```mermaid
+flowchart LR
+    U["Nutzer:in<br/>(Chat)"] --> A["n8n AI Agent<br/>Gemini + Memory"]
+    A -- "HTTP-Tool<br/>praemie_berechnen" --> API["Web-API (FastAPI)<br/>auf Render.com"]
+    API --> P["pkv_kalkulation<br/>(dieses Repo, getestet)"]
+    P --> API --> A --> U
+    GH["GitHub<br/>Push auf main"] -. "Auto-Deploy" .-> API
+    GH -. "CI: Tests + Lint" .-> GH
+```
+
+**Live-API:** <https://pkv-beitragskalkulation.onrender.com>
+(interaktive Doku unter [`/docs`](https://pkv-beitragskalkulation.onrender.com/docs);
+kostenloser Server, die erste Anfrage kann bis zu einer Minute dauern)
+
+### Beispiel
+
+> **Frage im Chat:** „Wie hoch ist der Monatsbeitrag für jemanden, der mit 30 eintritt?"
+>
+> **Agent** ruft `GET /praemie?eintrittsalter=30` auf und antwortet:
+> „Die Bruttoprämie beträgt 375,88 € im Monat (Nettoprämie 3.410,06 € im Jahr)."
+
+### Werkzeuge der API
+
+| Werkzeug | Aufruf | Antwort (Auszug) |
+|---|---|---|
+| Prämie | `GET /praemie?eintrittsalter=30` | `nettopraemie_jahr`, `bruttopraemie_monat` |
+| Alterungsrückstellung | `GET /alterungsrueckstellung?eintrittsalter=30` | Rückstellung je erreichtem Alter |
+| Beitragsanpassung | `GET /beitragsanpassung?beobachtet=2450,2520,2610&rechnungsmaessig=2400&eintrittsalter=30&erreichtes_alter=50` | auslösender Faktor, Anpassung ja/nein, neue Prämie im Bestand |
+| Prämientabelle | `GET /tabelle?von=20&bis=60&schritt=10` | Prämien je Eintrittsalter |
+
+Alle Parameter werden geprüft (z. B. Rechnungszins höchstens 3,5 % nach § 4 KVAV);
+ungültige Eingaben liefern HTTP 422 mit einer verständlichen Fehlermeldung.
+
+### Selbst ausführen
 
 ```bash
 pip install -e ".[api]"
-uvicorn pkv_kalkulation.api:app --reload   # Doku zum Ausprobieren: http://127.0.0.1:8000/docs
+uvicorn pkv_kalkulation.api:app --reload   # http://127.0.0.1:8000/docs
 ```
 
-| Werkzeug | Beispiel |
-|---|---|
-| Prämie | `GET /praemie?eintrittsalter=30` |
-| Alterungsrückstellung | `GET /alterungsrueckstellung?eintrittsalter=30` |
-| Beitragsanpassung inkl. neuer Prämie im Bestand | `GET /beitragsanpassung?beobachtet=2450,2520,2610&rechnungsmaessig=2400&eintrittsalter=30&erreichtes_alter=50` |
-| Prämientabelle | `GET /tabelle?von=20&bis=60&schritt=10` |
+**Hosting:** `render.yaml` ist ein Blueprint für [Render.com](https://render.com)
+(Build: `pip install -r requirements.txt`, Start:
+`uvicorn pkv_kalkulation.api:app --host 0.0.0.0 --port $PORT`).
 
-Kostenlos online stellen: Die Datei `render.yaml` ist ein Blueprint für [Render.com](https://render.com)
-(New → Blueprint → dieses Repository wählen).
+**n8n-Agent:** Der Workflow liegt im Ordner [`n8n/`](n8n/). In n8n importieren
+(*Import from File*), eigene Gemini-Zugangsdaten eintragen, fertig.
+
+### Technik
+
+Python · pandas/NumPy · FastAPI · pytest (CI auf GitHub Actions, Python 3.10–3.13) ·
+Render.com · n8n · Google Gemini
 
 ## Methodik in Kürze
 
